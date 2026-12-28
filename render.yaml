@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: vatelimo-messenger
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: TG_BOT_TOKEN
+        sync: false
+      - key: TG_ADMIN_CHAT_ID
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: VATELIMO_DB
+        value: /tmp/vatelimo.db
+

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VATELIMO — Приватный мессенджер</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-row">
+        <button id="auth-logo-btn" class="logo-mark logo-btn" type="button" title="Переключить вход / регистрацию" aria-label="VATELIMO">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M8 9L20 33L32 9H25.8L20 21.5L14.2 9H8Z" fill="currentColor" />
+            <circle cx="20" cy="8.5" r="2.6" fill="currentColor" opacity="0.85" />
+          </svg>
+        </button>
+        <div>
+          <h1 class="brand-title">VATELIMO</h1>
+          <p class="brand-sub">Общение без раскрытия личного номера</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button">Sign In (Вход)</button>
+        <button id="tab-register" class="auth-tab" type="button">Sign Up (Регистрация)</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <label class="field">
+          <span>Username</span>
+          <div class="input-prefix">
+            <span>@</span>
+            <input id="auth-username" type="text" placeholder="username" autocomplete="username" required />
+          </div>
+        </label>
+
+        <label id="field-display-name" class="field hidden">
+          <span>Имя профиля</span>
+          <input id="auth-display-name" type="text" placeholder="Как вас называть?" maxlength="48" />
+        </label>
+
+        <label class="field">
+          <span>Пароль</span>
+          <input id="auth-password" type="password" placeholder="Минимум 6 символов" autocomplete="current-password" required />
+        </label>
+
+        <div id="auth-error" class="form-error hidden"></div>
+
+        <button id="auth-submit" class="btn btn-primary btn-block" type="submit">Sign In — Войти</button>
+      </form>
+
+      <div class="auth-footnote">
+        <span class="dot"></span>
+        <span>При регистрации автоматически выдаётся внутренний виртуальный номер <b>+VTL</b> — без SIM-карты и SMS.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Left Rail Navigation -->
+    <nav class="rail" aria-label="Разделы VATELIMO">
+      <button id="rail-logo-btn" class="rail-logo logo-btn" type="button" title="Выйти и перейти к входу (Sign In / Log Out)" aria-label="Выйти из аккаунта">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M8 9L20 33L32 9H25.8L20 21.5L14.2 9H8Z" fill="currentColor" />
+          <circle cx="20" cy="8.5" r="2.6" fill="currentColor" />
+        </svg>
+      </button>
+
+      <button class="rail-btn active" data-view="chats" title="Главная / Чаты">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        <span>Чаты</span>
+      </button>
+      <button class="rail-btn" data-view="contacts" title="Контакты">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Контакты</span>
+      </button>
+      <button class="rail-btn" data-view="channels" title="Каналы">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <span>Каналы</span>
+      </button>
+      <button class="rail-btn" data-view="calls" title="Звонки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.63 2.62a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.46-1.2a2 2 0 0 1 2.11-.45c.84.3 1.72.51 2.62.63A2 2 0 0 1 22 16.92z"/></svg>
+        <span>Звонки</span>
+      </button>
+      <button class="rail-btn" data-view="numbers" title="VATELIMO Numbers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span>Numbers</span>
+      </button>
+      <button class="rail-btn" data-view="wallet" title="VATELIMO Wallet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 13h4"/><path d="M4 7l3-3h10l3 3"/></svg>
+        <span>Wallet</span>
+      </button>
+
+      <div class="rail-spacer"></div>
+
+      <button id="theme-quick-toggle" class="rail-btn" title="Сменить тему">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>Тема</span>
+      </button>
+      <button class="rail-btn" data-view="settings" title="Профиль и настройки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Профиль</span>
+      </button>
+      <button id="rail-logout-btn" class="rail-btn" title="Log Out (Выйти)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Log Out</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Chats View -->
+      <section id="view-chats" class="view active chat-layout">
+        <aside class="chat-sidebar">
+          <div class="sidebar-header">
+            <h2>VATELIMO</h2>
+            <div class="header-actions">
+              <button id="btn-new-group" class="icon-btn" title="Создать группу или канал">+</button>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <input id="chat-search" type="search" placeholder="Поиск людей и каналов..." />
+          </div>
+
+          <div id="search-results" class="search-results hidden"></div>
+
+          <div class="folder-tabs" id="folder-tabs">
+            <button class="folder-tab active" data-folder="all">Все</button>
+            <button class="folder-tab" data-folder="direct">Личные</button>
+            <button class="folder-tab" data-folder="group">Группы</button>
+            <button class="folder-tab" data-folder="channel">Каналы</button>
+          </div>
+
+          <div id="chat-list" class="chat-list"></div>
+        </aside>
+
+        <section class="chat-stage">
+          <div id="chat-empty" class="empty-state">
+            <div class="logo-mark lg">
+              <svg viewBox="0 0 40 40" fill="none">
+                <path d="M8 9L20 33L32 9H25.8L20 21.5L14.2 9H8Z" fill="currentColor" />
+              </svg>
+            </div>
+            <h3>Выберите чат или канал</h3>
+            <p>Общайтесь по @username и внутреннему виртуальному номеру +VTL в реальном времени.</p>
+          </div>
+
+          <div id="chat-active" class="chat-active hidden">
+            <header class="chat-header">
+              <div class="chat-header-info">
+                <button id="btn-back-list" class="icon-btn mobile-only" title="Назад">←</button>
+                <div id="active-avatar" class="avatar"></div>
+                <div>
+                  <div class="chat-header-title-row">
+                    <h3 id="active-title"></h3>
+                    <span id="active-badge" class="verified-badge hidden" title="Верифицировано">✓</span>
+                  </div>
+                  <p id="active-subtitle" class="muted"></p>
+                </div>
+              </div>
+              <div class="header-actions">
+                <button id="btn-join-channel" class="btn btn-primary btn-sm hidden">Подписаться</button>
+              </div>
+            </header>
+
+            <div id="pinned-bar" class="pinned-bar hidden">
+              <span class="pinned-label">📌 Закреплено:</span>
+              <span id="pinned-text" class="pinned-text"></span>
+              <button id="btn-unpin" class="text-btn">Скрыть</button>
+            </div>
+
+            <div id="message-list" class="message-list"></div>
+
+            <form id="message-form" class="message-composer">
+              <input id="message-input" type="text" placeholder="Написать сообщение..." maxlength="2000" autocomplete="off" />
+              <button id="btn-send-msg" class="btn btn-primary" type="submit">Отправить</button>
+            </form>
+            <div id="readonly-notice" class="readonly-notice hidden">
+              Публиковать сообщения в этом канале могут только администраторы.
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Contacts View -->
+      <section id="view-contacts" class="view panel-view">
+        <div class="panel-container">
+          <div class="panel-header">
+            <h2>Контакты</h2>
+            <p class="muted">Пользователи VATELIMO. Скрытые виртуальные номера не отображаются.</p>
+          </div>
+          <div id="contacts-list" class="card-grid"></div>
+        </div>
+      </section>
+
+      <!-- Channels View -->
+      <section id="view-channels" class="view panel-view">
+        <div class="panel-container">
+          <div class="panel-header row-between">
+            <div>
+              <h2>Каналы</h2>
+              <p class="muted">Публичные сообщества и официальные новости VATELIMO.</p>
+            </div>
+            <button id="btn-create-channel-view" class="btn btn-primary">+ Новый канал</button>
+          </div>
+          <div id="channels-grid" class="card-grid"></div>
+        </div>
+      </section>
+
+      <!-- Calls View -->
+      <section id="view-calls" class="view panel-view">
+        <div class="panel-container">
+          <div class="panel-header">
+            <h2>Звонки</h2>
+            <p class="muted">Защищённые аудио- и видеозвонки внутри VATELIMO (модуль в разработке).</p>
+          </div>
+          <div class="info-card">
+            <h3>WebRTC аудио и видео</h3>
+            <p class="muted">В следующей версии здесь появятся зашифрованные звонки 1-на-1 и групповые конференции с привязкой к вашему виртуальному ID.</p>
+            <div class="tag-row">
+              <span class="tag">Аудиозвонки</span>
+              <span class="tag">Видеозвонки</span>
+              <span class="tag">Без раскрытия SIM</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Numbers View -->
+      <section id="view-numbers" class="view panel-view">
+        <div class="panel-container">
+          <div class="panel-header">
+            <h2>VATELIMO Numbers</h2>
+            <p class="muted">Ваш внутренний виртуальный номер для приватного общения внутри платформы.</p>
+          </div>
+
+          <div class="number-hero">
+            <span class="muted">Ваш виртуальный номер</span>
+            <div id="my-virtual-number" class="number-value">+VTL-0000-0000</div>
+            <div class="hero-actions">
+              <button id="btn-copy-number" class="btn btn-outline">Копировать</button>
+              <button id="btn-regen-number" class="btn btn-primary">Выпустить новый номер</button>
+            </div>
+          </div>
+
+          <div class="info-card row-between">
+            <div>
+              <h3>Скрыть номер от всех пользователей</h3>
+              <p class="muted">Другие участники смогут найти вас только по @username.</p>
+            </div>
+            <label class="switch">
+              <input id="toggle-hide-number" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wallet View -->
+      <section id="view-wallet" class="view panel-view">
+        <div class="panel-container">
+          <div class="panel-header">
+            <h2>VATELIMO Wallet</h2>
+            <p class="muted">Демо-баланс внутренней валюты VTL и отправка виртуальных подарков.</p>
+          </div>
+
+          <div class="wallet-hero">
+            <div>
+              <span class="muted">Текущий баланс</span>
+              <div id="wallet-balance" class="balance-value">500 VTL</div>
+            </div>
+            <span class="tag accent">Демо-режим</span>
+          </div>
+
+          <div class="wallet-grid">
+            <form id="wallet-form" class="info-card stack">
+              <h3>Отправить монеты или подарок</h3>
+              <label class="field">
+                <span>Получатель (@username)</span>
+                <input id="wallet-to" type="text" placeholder="username" required />
+              </label>
+              <label class="field">
+                <span>Сумма (VTL)</span>
+                <input id="wallet-amount" type="number" min="1" max="10000" value="25" required />
+              </label>
+              <label class="field">
+                <span>Подарок (необязательно)</span>
+                <select id="wallet-gift">
+                  <option value="">Без подарка</option>
+                  <option value="star">⭐ Звезда VATELIMO</option>
+                  <option value="diamond">💎 Бирюзовый кристалл</option>
+                  <option value="shield">🛡️ Щит приватности</option>
+                  <option value="rocket">🚀 Ракета</option>
+                  <option value="crown">👑 Корона</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Комментарий</span>
+                <input id="wallet-note" type="text" placeholder="Спасибо!" maxlength="120" />
+              </label>
+              <div id="wallet-status" class="form-status hidden"></div>
+              <button class="btn btn-primary" type="submit">Отправить VTL</button>
+            </form>
+
+            <div class="info-card">
+              <h3>История операций</h3>
+              <div id="wallet-txs" class="tx-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings & Profile View -->
+      <section id="view-settings" class="view panel-view">
+        <div class="panel-container">
+          <div class="panel-header row-between">
+            <div>
+              <h2>Профиль и настройки</h2>
+              <p class="muted">Управляйте аккаунтом, темой и конфиденциальностью.</p>
+            </div>
+            <button id="btn-logout" class="btn btn-danger">Выйти</button>
+          </div>
+
+          <form id="profile-form" class="info-card stack">
+            <div class="profile-head">
+              <div id="profile-avatar" class="avatar lg"></div>
+              <div>
+                <div id="profile-username" class="profile-handle">@username</div>
+                <div id="profile-level" class="muted">Уровень 1 • VATELIMO</div>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Отображаемое имя</span>
+              <input id="profile-display-name" type="text" maxlength="48" required />
+            </label>
+            <label class="field">
+              <span>Описание (Bio)</span>
+              <input id="profile-bio" type="text" maxlength="160" placeholder="Пара слов о себе..." />
+            </label>
+            <label class="field">
+              <span>Цвет аватара</span>
+              <div id="color-picker" class="color-picker"></div>
+            </label>
+
+            <div class="setting-row">
+              <div>
+                <strong>Двухэтапная защита (2FA)</strong>
+                <p class="muted">Отметка статуса дополнительной защиты аккаунта.</p>
+              </div>
+              <label class="switch">
+                <input id="toggle-2fa" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Тёмная тема</strong>
+                <p class="muted">Фирменный чёрно-бирюзовый стиль VATELIMO.</p>
+              </div>
+              <label class="switch">
+                <input id="toggle-theme" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="profile-status" class="form-status hidden"></div>
+            <button class="btn btn-primary" type="submit">Сохранить профиль</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create Group/Channel Modal -->
+  <div id="create-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3>Создать чат</h3>
+        <button id="btn-close-modal" class="icon-btn">×</button>
+      </div>
+      <form id="create-chat-form" class="stack">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-ctype="group">Группа</button>
+          <button type="button" class="auth-tab" data-ctype="channel">Канал</button>
+        </div>
+        <label class="field">
+          <span>Название</span>
+          <input id="create-title" type="text" placeholder="Например, Команда VATELIMO" maxlength="60" required />
+        </label>
+        <label id="field-channel-handle" class="field hidden">
+          <span>Публичный @адрес канала</span>
+          <input id="create-handle" type="text" placeholder="my_channel" maxlength="32" />
+        </label>
+        <label class="field">
+          <span>Описание</span>
+          <input id="create-desc" type="text" placeholder="О чём этот чат или канал" maxlength="200" />
+        </label>
+        <div id="create-error" class="form-error hidden"></div>
+        <button class="btn btn-primary" type="submit">Создать</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+

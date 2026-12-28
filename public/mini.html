@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>VATELIMO Mini</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070a0d;
+      --surface: #0e1419;
+      --surface-2: #141c23;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #edf6f6;
+      --muted: #8ea3ab;
+      --accent: #14b8a6;
+      --accent-bright: #00e5d1;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .hidden { display: none !important; }
+    .mini-shell {
+      height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .mini-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+    .logo svg { width: 20px; height: 20px; }
+    .brand strong { letter-spacing: 0.08em; font-size: 0.96rem; }
+    .badge-mini {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      margin-left: 4px;
+    }
+    .link-full {
+      font-size: 0.78rem;
+      color: var(--accent-bright);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .mini-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #031513; }
+    input, select, button { font: inherit; color: inherit; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; font-size: 0.85rem; }
+    .field span { color: var(--muted); }
+    .field input, .field select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #031513;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+    .muted { color: var(--muted); font-size: 0.84rem; margin: 0; }
+    .err {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+    .chat-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #031513;
+      flex-shrink: 0;
+    }
+    .msg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 220px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+    .msg {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      max-width: 85%;
+      align-self: flex-start;
+      font-size: 0.9rem;
+    }
+    .msg.own {
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      color: #031513;
+      border: 0;
+      align-self: flex-end;
+    }
+    .composer { display: flex; gap: 8px; margin-top: 8px; }
+    .composer input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .composer button { width: auto; padding: 9px 14px; }
+    .big-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+      letter-spacing: 0.04em;
+      margin: 6px 0 12px;
+    }
+    .mini-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px;
+      gap: 4px;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent-bright); font-weight: 600; }
+    .tx {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      margin-top: 6px;
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="mini-shell">
+    <header class="mini-header">
+      <button id="mini-logo" class="brand" type="button" title="Выйти / Вход">
+        <span class="logo">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M8 9L20 33L32 9H25.8L20 21.5L14.2 9H8Z" fill="currentColor" />
+            <circle cx="20" cy="8.5" r="2.6" fill="currentColor" />
+          </svg>
+        </span>
+        <strong>VATELIMO</strong>
+        <span class="badge-mini">MINI</span>
+      </button>
+      <a class="link-full" href="/">Полный сайт ↗</a>
+    </header>
+
+    <!-- Auth -->
+    <main id="m-auth" class="mini-body">
+      <div class="card">
+        <div class="tabs">
+          <button id="m-tab-in" class="tab active" type="button">Sign In</button>
+          <button id="m-tab-up" class="tab" type="button">Sign Up</button>
+        </div>
+        <form id="m-auth-form">
+          <label class="field">
+            <span>@username</span>
+            <input id="m-username" type="text" placeholder="username" required />
+          </label>
+          <label id="m-name-wrap" class="field hidden">
+            <span>Имя</span>
+            <input id="m-name" type="text" placeholder="Ваше имя" maxlength="48" />
+          </label>
+          <label class="field">
+            <span>Пароль</span>
+            <input id="m-pass" type="password" placeholder="Минимум 6 символов" required />
+          </label>
+          <div id="m-auth-err" class="err hidden"></div>
+          <button id="m-auth-btn" class="btn" type="submit">Войти</button>
+        </form>
+        <p class="muted" style="margin-top:10px;">
+          Регистрация по @username с внутренним виртуальным номером +VTL — без SIM и SMS.
+        </p>
+      </div>
+    </main>
+
+    <!-- App -->
+    <main id="m-app" class="mini-body hidden">
+      <section id="mv-chats"></section>
+
+      <section id="mv-numbers" class="hidden">
+        <div class="card">
+          <p class="muted">Ваш виртуальный номер</p>
+          <div id="m-vnum" class="big-val">+VTL-0000-0000</div>
+          <button id="m-regen" class="btn" type="button">Выпустить новый номер</button>
+        </div>
+      </section>
+
+      <section id="mv-wallet" class="hidden">
+        <div class="card">
+          <p class="muted">Баланс VATELIMO Wallet (демо)</p>
+          <div id="m-balance" class="big-val">500 VTL</div>
+          <form id="m-tx-form">
+            <label class="field">
+              <span>Кому (@username)</span>
+              <input id="m-to" type="text" placeholder="username" required />
+            </label>
+            <label class="field">
+              <span>Сумма (VTL)</span>
+              <input id="m-amt" type="number" min="1" max="10000" value="10" required />
+            </label>
+            <div id="m-tx-msg" class="muted" style="margin-bottom:8px;"></div>
+            <button class="btn" type="submit">Отправить VTL</button>
+          </form>
+        </div>
+        <div class="card" style="margin-top:10px;">
+          <strong>История</strong>
+          <div id="m-tx-list"></div>
+        </div>
+      </section>
+
+      <section id="mv-profile" class="hidden">
+        <div class="card">
+          <strong id="m-prof-name">—</strong>
+          <p id="m-prof-user" class="muted">@username</p>
+          <p id="m-prof-num" class="muted" style="margin:6px 0 12px;"></p>
+          <button id="m-logout" class="btn btn-danger" type="button">Log Out (Выйти)</button>
+        </div>
+      </section>
+    </main>
+
+    <nav id="m-nav" class="mini-nav hidden">
+      <button class="nav-btn active" data-tab="chats">Чаты</button>
+      <button class="nav-btn" data-tab="numbers">Numbers</button>
+      <button class="nav-btn" data-tab="wallet">Wallet</button>
+      <button class="nav-btn" data-tab="profile">Профиль</button>
+    </nav>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+    let token = localStorage.getItem('vatelimo_token') || '';
+    let user = null;
+    let mode = 'login';
+    let activeChat = null;
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const r = await fetch(url, { ...opts, headers });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Ошибка');
+      return data;
+    }
+
+    function setMode(m) {
+      mode = m;
+      $('m-tab-in').classList.toggle('active', m === 'login');
+      $('m-tab-up').classList.toggle('active', m === 'register');
+      $('m-name-wrap').classList.toggle('hidden', m === 'login');
+      $('m-auth-btn').textContent = m === 'login' ? 'Sign In — Войти' : 'Sign Up — Создать';
+      $('m-auth-err').classList.add('hidden');
+    }
+
+    function showAuth() {
+      $('m-auth').classList.remove('hidden');
+      $('m-app').classList.add('hidden');
+      $('m-nav').classList.add('hidden');
+    }
+
+    function showApp() {
+      $('m-auth').classList.add('hidden');
+      $('m-app').classList.remove('hidden');
+      $('m-nav').classList.remove('hidden');
+      renderProfile();
+      loadChats();
+      loadWallet();
+    }
+
+    function renderProfile() {
+      if (!user) return;
+      $('m-vnum').textContent = user.virtualNumber;
+      $('m-prof-name').textContent = user.displayName;
+      $('m-prof-user').textContent = '@' + user.username;
+      $('m-prof-num').textContent = 'Номер: ' + user.virtualNumber;
+    }
+
+    async function loadChats() {
+      const { chats } = await api('/api/chats');
+      activeChat = null;
+      const box = $('mv-chats');
+      if (!chats.length) {
+        box.innerHTML = '<div class="card muted">Чатов пока нет.</div>';
+        return;
+      }
+      box.innerHTML = chats.map((c) => `
+        <button class="chat-row" data-cid="${c.id}">
+          <span class="avatar" style="background:${esc(c.avatarColor)}">${esc((c.title || 'V')[0].toUpperCase())}</span>
+          <span style="min-width:0;flex:1;">
+            <strong style="display:block;">${esc(c.title)}</strong>
+            <span class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.lastMessage ? c.lastMessage.text : (c.description || 'Открыть'))}</span>
+          </span>
+        </button>
+      `).join('');
+      box.querySelectorAll('[data-cid]').forEach((b) => {
+        b.onclick = () => openChat(Number(b.dataset.cid));
+      });
+    }
+
+    async function openChat(id) {
+      const data = await api('/api/chats/' + id + '/messages');
+      activeChat = data.chat;
+      const box = $('mv-chats');
+      const canPost = data.chat.joined && (data.chat.type !== 'channel' || data.chat.role === 'owner' || data.chat.role === 'admin');
+      box.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>${esc(data.chat.title)}</strong>
+            <button id="m-back" class="btn btn-outline" style="width:auto;padding:5px 10px;font-size:0.78rem;">← Назад</button>
+          </div>
+          <div id="m-msgs" class="msg-list">
+            ${data.messages.map((m) => `<div class="msg ${m.senderId === user.id ? 'own' : ''}">${esc(m.text)}</div>`).join('')}
+          </div>
+          ${canPost ? `<form id="m-send" class="composer"><input id="m-msg-in" placeholder="Сообщение..." required /><button class="btn" type="submit">→</button></form>` : `<p class="muted" style="margin-top:8px;">Только чтение (канал).</p>`}
+        </div>
+      `;
+      $('m-back').onclick = loadChats;
+      const msgs = $('m-msgs');
+      msgs.scrollTop = msgs.scrollHeight;
+      if ($('m-send')) {
+        $('m-send').onsubmit = async (e) => {
+          e.preventDefault();
+          const t = $('m-msg-in').value.trim();
+          if (!t) return;
+          $('m-msg-in').value = '';
+          await api('/api/chats/' + id + '/messages', { method: 'POST', body: JSON.stringify({ text: t }) });
+          openChat(id);
+        };
+      }
+    }
+
+    async function loadWallet() {
+      const data = await api('/api/wallet');
+      $('m-balance').textContent = data.balance + ' VTL';
+      $('m-tx-list').innerHTML = data.transactions.slice(0, 8).map((t) =>
+        `<div class="tx"><span>${t.direction === 'in' ? '@' + esc(t.fromUsername) : '@' + esc(t.toUsername)}</span><b>${t.direction === 'in' ? '+' : '-'}${t.amount} VTL</b></div>`
+      ).join('') || '<p class="muted">Нет операций</p>';
+    }
+
+    async function doLogout() {
+      try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+      token = '';
+      user = null;
+      localStorage.removeItem('vatelimo_token');
+      showAuth();
+    }
+
+    $('m-tab-in').onclick = () => setMode('login');
+    $('m-tab-up').onclick = () => setMode('register');
+    $('m-logout').onclick = doLogout;
+    $('mini-logo').onclick = () => {
+      if (user) {
+        if (confirm('Выйти из аккаунта (Log Out)?')) doLogout();
+      } else {
+        setMode(mode === 'login' ? 'register' : 'login');
+      }
+    };
+
+    $('m-auth-form').onsubmit = async (e) => {
+      e.preventDefault();
+      $('m-auth-err').classList.add('hidden');
+      try {
+        const ep = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+        const body = { username: $('m-username').value.trim(), password: $('m-pass').value };
+        if (mode === 'register') body.displayName = $('m-name').value.trim();
+        const data = await api(ep, { method: 'POST', body: JSON.stringify(body) });
+        token = data.token;
+        user = data.user;
+        localStorage.setItem('vatelimo_token', token);
+        showApp();
+      } catch (err) {
+        $('m-auth-err').textContent = err.message;
+        $('m-auth-err').classList.remove('hidden');
+      }
+    };
+
+    $('m-regen').onclick = async () => {
+      const data = await api('/api/numbers/regenerate', { method: 'POST' });
+      user = data.user;
+      renderProfile();
+    };
+
+    $('m-tx-form').onsubmit = async (e) => {
+      e.preventDefault();
+      $('m-tx-msg').textContent = '';
+      try {
+        await api('/api/wallet/transfer', {
+          method: 'POST',
+          body: JSON.stringify({ toUsername: $('m-to').value.trim(), amount: Number($('m-amt').value) }),
+        });
+        $('m-to').value = '';
+        $('m-tx-msg').textContent = 'Отправлено!';
+        loadWallet();
+      } catch (err) {
+        $('m-tx-msg').textContent = err.message;
+      }
+    };
+
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-tab]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['chats', 'numbers', 'wallet', 'profile'].forEach((t) => {
+          $('mv-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+        if (btn.dataset.tab === 'chats') loadChats();
+        if (btn.dataset.tab === 'wallet') loadWallet();
+        if (btn.dataset.tab === 'profile' || btn.dataset.tab === 'numbers') renderProfile();
+      };
+    });
+
+    (async () => {
+      if (!token) return showAuth();
+      try {
+        const data = await api('/api/me');
+        user = data.user;
+        showApp();
+      } catch {
+        token = '';
+        localStorage.removeItem('vatelimo_token');
+        showAuth();
+      }
+    })();
+  </script>
+</body>
+</html>
+
